@@ -1,11 +1,11 @@
-source_commit: 9b7cb2dd046306b1a8a51853a39144c1630fead2
-published: 2026-12-04 10:09:49 EST
+source_commit: 7ecd6dd3a657f84ca93484cac5017871447665bd
+published: 2026-12-04 12:10:14 EST
 sha256:
   468cb015dffcf7a7c38d3d6e31df5a674e2d54d78e4feaaad2e8be23c5d416b0  index.html
-  8edb55bee912c75e2cefa3ef04b7e9d4bbb02d3e09e45b2411debe05efcfbb9c  map.html
-  86e341ce1615612bfb4be30061d61404a4a1dfd59bcd4e1fc3d0ec920572d966  council_map.html
+  068bfa4552287b699103ad0e7b7d22a496b2da0d978511ea38cbba37854e71c6  map.html
+  fdcb527d40c4cfe1c5788b1be4532754ffb87b7ad6724757cf3e4ebd7ca37b6c  council_map.html
   e1a0ddcff37aff6f0677873dc3329c84cccf483a74cb875a58f25f9b79e468e4  app.html
-  e6c31255950d62c5d006f37a48904a6fe4cd6b5fbc5f3df76a8bf2ffd1fae29b  swing_app.html
+  3b633af365a69e0e709f8362259165956d69eba6c4605e66b2686e48a264ba9c  swing_app.html
   ffa53b75b329ad7c2bfbdfe43ca530546143131f054225f68e5a56c4289407b1  figures/web/council_control_tiles.webp
   7131ee8fcf4f96d4a4585afcdc5419426d55d15a25c7e5b1aec0e712a1f07789  figures/web/council_largest_party_tiles.webp
   8b06ebf0bc222a220dfb3e32487a7573005fb032f8fa47948f6f4fff24f14ebf  figures/web/method_steps.webp

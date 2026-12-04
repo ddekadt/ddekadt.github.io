@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h9h2wFIUEjtlZIXPjRJckuSOrehBZ4UHpEjPViIWi7s=' 'sha256-BsYWOYn2z59AhLsDRRbcrvmqDY+pds8aqKMMzzyxkws='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h9h2wFIUEjtlZIXPjRJckuSOrehBZ4UHpEjPViIWi7s=' 'sha256-OsC/8VuuNOiHRfHFL9yzHoKJFtysfKMgg29sUMh32C8='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 
 <style id="frame-guard">html { visibility: hidden; }</style>
@@ -51,7 +51,7 @@
   .grid line { stroke: var(--band); }
   .lab { font-size: 12px; fill: #4a4945; }
   .quad { font-size: 11px; fill: #4a4945; }
-  #tip { position: fixed; display: none; pointer-events: none; background: rgba(255,255,255,0.96); border: 1px solid var(--frame); border-radius: 4px; padding: 5px 8px; font-size: 12px; line-height: 1.35; box-shadow: 0 1px 3px rgba(0,0,0,0.15); max-width: 300px; z-index: 5; }
+  #tip { position: fixed; display: none; pointer-events: none; background: rgba(255,255,255,0.96); border: 1px solid var(--frame); border-radius: 4px; padding: 5px 8px; font-size: 12px; line-height: 1.35; box-shadow: 0 1px 3px rgba(0,0,0,0.15); max-width: min(420px, calc(100vw - 16px)); z-index: 5; }
   
   @media (max-width: 720px) {
     .wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ctl" "main" "info"; grid-template-rows: auto; row-gap: 12px; padding: 10px 8px; }
@@ -267,7 +267,7 @@ $("plot").addEventListener("mousemove", ev => {
   if (!best) { tip.style.display = "none"; if (hl) hl.style.display = "none"; return; }
   hl.setAttribute("cx", best.px); hl.setAttribute("cy", best.py); hl.style.display = "";
   const i = best.i;
-  tip.innerHTML = `<b>${esc(col.muni[i])}, ward ${esc(col.ward[i])}</b> (${esc(col.id[i])})<br>${partyLine(LAB.A, i)}<br>${partyLine(LAB.B, i)}<br>${stoodNote(LAB.A, i)}; ${stoodNote(LAB.B, i)}`;
+  tip.innerHTML = `<b>${esc(col.muni[i])}, ward ${esc(col.ward[i])}</b> (${esc(col.id[i])})<br>Valid PR votes in 2026: ${col.v26[i].toLocaleString("en-ZA")}<br>${partyLine(LAB.A, i)}<br>${partyLine(LAB.B, i)}<br>${stoodNote(LAB.A, i)}; ${stoodNote(LAB.B, i)}`;
   tip.style.display = "block";
   const tx = Math.min(ev.clientX + 14, window.innerWidth - tip.offsetWidth - 8), ty = Math.max(ev.clientY - tip.offsetHeight - 10, 8);
   tip.style.left = tx + "px"; tip.style.top = ty + "px";
