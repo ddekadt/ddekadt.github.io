@@ -1,9 +1,9 @@
-source_commit: 0357d1075402fd665431bf85b79d645ca4f8da10
-published: 2026-12-04 09:45:36 EST
+source_commit: 9b7cb2dd046306b1a8a51853a39144c1630fead2
+published: 2026-12-04 10:09:49 EST
 sha256:
-  f44438ef688edee71caa56468c3db94c58578270fd3e1b925aff4bceaefb970c  index.html
-  febe9825a10c5add9ae7dfa487e0c66b16b79729cb2faab7d96147564fa01d0a  map.html
-  196c97623938cf266fc1aefc7a104bb55b55c5bd1c017169995c5d151db61715  council_map.html
+  468cb015dffcf7a7c38d3d6e31df5a674e2d54d78e4feaaad2e8be23c5d416b0  index.html
+  8edb55bee912c75e2cefa3ef04b7e9d4bbb02d3e09e45b2411debe05efcfbb9c  map.html
+  86e341ce1615612bfb4be30061d61404a4a1dfd59bcd4e1fc3d0ec920572d966  council_map.html
   e1a0ddcff37aff6f0677873dc3329c84cccf483a74cb875a58f25f9b79e468e4  app.html
   e6c31255950d62c5d006f37a48904a6fe4cd6b5fbc5f3df76a8bf2ffd1fae29b  swing_app.html
   ffa53b75b329ad7c2bfbdfe43ca530546143131f054225f68e5a56c4289407b1  figures/web/council_control_tiles.webp
