@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h9h2wFIUEjtlZIXPjRJckuSOrehBZ4UHpEjPViIWi7s=' 'sha256-xAF6cCgjsP5qJ7xnlrRMMk/JbM21AE32wlxD9xPkjdk='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h9h2wFIUEjtlZIXPjRJckuSOrehBZ4UHpEjPViIWi7s=' 'sha256-KGqpHNi8JBevbM2LXPiKXOVidBwTEjt4cctayFXPg4Y='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 
 <style id="frame-guard">html { visibility: hidden; }</style>
@@ -95,7 +95,7 @@
     <details class="help"><summary>How to read the results</summary>
       <ul>
         <li>Each point is a 2026 ward.</li>
-        <li>The slope is the expected difference in the outcome for a ward one unit higher on the census variable (e.g. one percentage point), from an ordinary least squares regression with each ward counted once. Its confidence interval allows for wards in the same municipality being alike on both the outcome and the census variable (standard errors clustered by municipality). Where the selection covers fewer than 10 municipalities (any Gauteng view, or a party that stood in few municipalities of a province), there are too few to cluster on: the tool then uses robust (HC1) standard errors and shows a warning. Within one metro all wards are in one municipality, so there is nothing to cluster on and robust (HC1) standard errors are used.</li>
+        <li>The slope is the expected difference in the outcome for a ward one unit higher on the census variable (e.g. one percentage point), from an ordinary least squares regression with each ward counted once. Its confidence interval allows for wards in the same municipality being alike on both the outcome and the census variable (standard errors clustered by municipality). Where the selection covers fewer than 10 municipalities (any Gauteng view, or a party that stood in few municipalities of a province), there are too few to cluster on: the tool then uses robust (HC3) standard errors and shows a warning. Within one metro all wards are in one municipality, so there is nothing to cluster on and robust (HC3) standard errors are used.</li>
         <li>These are associations across wards, not effects on individual voters.</li>
       </ul>
     </details>
@@ -140,8 +140,9 @@ function ols(x, y, g) {
   const G = sc.size; let se, df, clustered = G >= CFG.min_clusters;
   if (clustered) { let meat = 0; sc.forEach(v => meat += v * v);
     se = Math.sqrt(meat / (sxx * sxx) * (G / (G - 1)) * ((n - 1) / (n - 2))); df = G - 1; }
-  else { let meat = 0; for (let i = 0; i < n; i++) { const u = (x[i] - mx) * (y[i] - a - b * x[i]); meat += u * u; }
-    se = Math.sqrt(meat / (sxx * sxx) * (n / (n - 2))); df = n - 2; }
+  else { let meat = 0, ok = true;
+    for (let i = 0; i < n; i++) { const dx = x[i] - mx, lev = 1 - 1 / n - dx * dx / sxx; if (lev < 1e-9) ok = false; const u = dx * (y[i] - a - b * x[i]) / lev; meat += u * u; }
+    se = ok ? Math.sqrt(meat) / sxx : Infinity; df = n - 2; }
   const t = tq(df);
   return { a, b, se, lo: b - t * se, hi: b + t * se, r2: syy > 0 ? 1 - rss / syy : 0, n, G, clustered };
 }
@@ -206,17 +207,17 @@ function draw() {
   const lead = ivo.log ? "In wards <b>ten times as densely populated</b>, "
                        : "In wards where <b>" + esc(ivo.phrase) + "</b> is <b>1 percentage point higher</b>, ";
   $("stats").innerHTML = lead + "<b>" + esc(dvi.phrase) + "</b> is on average <b>" + mag + " " + yu + " " + up + "</b>"
-    + (r.lo <= 0 && r.hi >= 0 ? " (not distinguishable from zero)" : "") + ".";
+    + (r.lo <= 0 && r.hi >= 0 ? " (not statistically distinguishable from no relationship at all)" : "") + ".";
   const munis = n => n === 1 ? "1 municipality" : n + " municipalities";
-  $("reg").innerHTML = `Linear regression (OLS) estimate: slope ${f2(r.b)} (95% CI ${f2(r.lo)} to ${f2(r.hi)}; SE ${f2(r.se)}, ${r.clustered ? "clustered by municipality" : "robust (HC1)"}) · ${r.n.toLocaleString("en-ZA")} wards${metro ? " in " + esc(metroName(metro)) : " in " + munis(r.G) + (prov ? inProv(prov) : "")}${zeroNote}${fit === "loess" ? " · the curve is a loess smoother; the slope is from the linear fit" : ""}`
+  $("reg").innerHTML = `Linear regression (OLS) estimate: slope ${f2(r.b)} (95% CI ${f2(r.lo)} to ${f2(r.hi)}; SE ${f2(r.se)}, ${r.clustered ? "clustered by municipality" : "robust (HC3)"}) · ${r.n.toLocaleString("en-ZA")} wards${metro ? " in " + esc(metroName(metro)) : " in " + munis(r.G) + (prov ? inProv(prov) : "")}${zeroNote}${fit === "loess" ? " · the curve is a loess smoother; the slope is from the linear fit" : ""}`
     + (r.clustered ? "" : metro
-        ? "<div class=\"se-note\">All these wards are in one municipality, " + esc(metroName(metro)) + ", so there is nothing to cluster on: standard errors are robust (HC1).</div>"
+        ? "<div class=\"se-note\">All these wards are in one municipality, " + esc(metroName(metro)) + ", so there is nothing to cluster on: standard errors are robust (HC3).</div>"
         : "<div class=\"warn\">" + thinWarning(r, dvi, ik, prov, munis) + "</div>");
 }
 const metroName = code => (CFG.metros.find(m => m.code === code) || {}).name || code;
 function thinWarning(r, dvi, ik, prov, munis) {
   const inSel = new Set(); for (let i = 0; i < N; i++) if (col[ik][i] !== null && (!prov || col.prov[i] === prov)) inSel.add(col.code[i]);
-  const tail = " Standard errors are therefore robust (HC1) standard errors rather than clustered by municipality.";
+  const tail = " Standard errors are therefore robust (HC3) standard errors rather than clustered by municipality.";
   if (dvi.who && r.G < inSel.size)
     return "Warning: " + esc(dvi.who) + " stood " + (dvi.kind === "swing" ? "in both 2021 and 2026 " : "") + "in only " + munis(r.G)
       + (prov ? inProv(prov) : "") + ", so the sample is only " + r.n.toLocaleString("en-ZA") + " wards." + tail;
